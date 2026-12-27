@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Latent-Alpha Mockup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root {
+        color-scheme: light;
+        --ink: #2f2152;
+        --ink-soft: #55467e;
+        --bg: #f3efff;
+        --bg-deep: #e9e2ff;
+        --cream: #fffbe8;
+        --cream-2: #fff6cf;
+        --card: #fffefa;
+        --pink: #ffb3d1;
+        --pink-hot: #ff8fab;
+        --pink-soft: #ffe5ef;
+        --lav: #c9b8ff;
+        --lav-soft: #efeaff;
+        --purple: #a78bfa;
+        --purple-deep: #5f3ec4;
+        --yellow: #ffec9e;
+        --yellow-soft: #fff9d6;
+        --sky: #a8d8ff;
+        --sky-soft: #e3f2ff;
+        --mint: #b8f1cc;
+        --mint-soft: #e6fbee;
+        --yellow-deep: #c9a227;
+        --dot: rgba(58, 42, 94, .12);
+        /* one colour per model — Gemini is ALWAYS purple · Gemma lavender · Argon sky · Decision 1 pale butter yellow */
+        --m-gemini: #a78bfa;
+        --m-gemma: #c9b8ff;
+        --m-argon: #a8d8ff;
+        --m-decision: #ffec9e;
+        --shadow: 5px 5px 0 rgba(58, 42, 94, .55);
+        --shadow-sm: 3px 3px 0 rgba(58, 42, 94, .55);
+        --radius: 32px;
+      }
+      /* Cream cards + dark ink in BOTH system modes — the dark-mode purple
+         cards made dark text unreadable (purple on purple), so the palette
+         intentionally does not flip with prefers-color-scheme. */
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        background-image: radial-gradient(var(--dot) 1.3px, transparent 1.4px),
+                          radial-gradient(circle at 12% 8%, rgba(255,143,190,.20), transparent 34%),
+                          radial-gradient(circle at 88% 22%, rgba(110,198,245,.16), transparent 30%);
+        background-size: 22px 22px, auto, auto;
+        color: var(--ink);
+        font-family: "Nunito", system-ui, sans-serif;
+        font-weight: 700;
+        -webkit-font-smoothing: antialiased;
+      }
+      .serif { font-family: "Nunito", system-ui, sans-serif; font-weight: 900; letter-spacing: -.015em; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 18px 16px 190px; }
+
+      /* ---------- generic chunky pieces ---------- */
+      .card {
+        background: var(--card);
+        border: 3px solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 22px;
+        margin-bottom: 26px;
+      }
+      .card-cream { background: var(--cream); }
+      .pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        border: 2.5px solid var(--ink); border-radius: 999px;
+        padding: 4px 13px; font-size: .8rem; font-weight: 900;
+        background: var(--lav-soft); color: var(--ink); white-space: nowrap;
+        min-height: 2rem;
+      }
+      .pill.pink { background: var(--pink-soft); }
+      .pill.yellow { background: var(--yellow-soft); }
+      .pill.sky { background: var(--sky-soft); }
+      .pill.mint { background: var(--mint-soft); }
+      .pill.dark { background: var(--ink); color: var(--cream); }
+      .pill.mono { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: .74rem; }
+      .pill.yellow-strong { background: var(--yellow); }
+      .pill.novel { background: var(--yellow); letter-spacing: .08em; box-shadow: 3px 3px 0 rgba(42,22,80,.9), 0 0 16px rgba(255,217,77,.75); }
+      .pill.sig { background: var(--yellow); box-shadow: 3px 3px 0 rgba(42,22,80,.9), 0 0 14px rgba(255,217,77,.6); }
+      /* per-model colours: Gemini purple · Gemma lavender · Argon sky · Decision 1 yellow */
+      .pill.m-gemini { background: var(--m-gemini); color: var(--ink); }
+      .pill.m-gemma { background: var(--m-gemma); }
+      .pill.m-argon { background: var(--m-argon); }
+      .pill.m-decision { background: var(--m-decision); }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        border: 3px solid var(--ink); border-radius: 18px;
+        font-family: "Nunito", sans-serif; font-weight: 900; font-size: 1rem;
+        padding: 12px 22px; cursor: pointer; color: var(--ink);
+        box-shadow: var(--shadow-sm); background: var(--card);
+        transition: transform .08s ease, box-shadow .08s ease;
+        min-height: 3rem; text-decoration: none;
+      }
+      .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 rgba(42,22,80,.9); }
+      .btn-pink { background: var(--pink); }
+      .btn-sky { background: var(--sky); }
+      .btn-lav { background: var(--lav); }
+      .btn-yellow { background: var(--yellow); box-shadow: 4px 4px 0 rgba(42,22,80,.9), 0 0 22px rgba(255,217,77,.55); }
+      /* Gemini chunky rule: tappable = arcade-pressable (2.5px border + 4px bottom shadow, squishes on press); read-only pills stay flatter */
+      .chip-btn {
+        border: 2.5px solid var(--ink); border-radius: 999px; cursor: pointer;
+        font-family: "Nunito", sans-serif; font-weight: 900; font-size: .82rem;
+        padding: 6px 14px; background: var(--card); color: var(--ink);
+        box-shadow: 0 4px 0 rgba(42,22,80,.9), 3px 4px 0 rgba(42,22,80,.9); min-height: 2.5rem;
+        display: inline-flex; align-items: center; gap: 6px;
+        transition: transform .08s ease, box-shadow .08s ease;
+      }
+      .chip-btn[aria-pressed="true"] { background: var(--pink); box-shadow: 0 4px 0 rgba(42,22,80,.9), 3px 4px 0 rgba(42,22,80,.9), 0 0 16px rgba(249,93,155,.5); }
+      .chip-btn.sky-on[aria-pressed="true"] { background: var(--sky); }
+      .chip-btn.gemini-on[aria-pressed="true"] { background: var(--m-gemini); color: var(--ink); box-shadow: 0 4px 0 rgba(42,22,80,.9), 3px 4px 0 rgba(42,22,80,.9), 0 0 16px rgba(124,92,214,.55); }
+      .chip-btn.gemma-on[aria-pressed="true"] { background: var(--m-gemma); box-shadow: 0 4px 0 rgba(42,22,80,.9), 3px 4px 0 rgba(42,22,80,.9), 0 0 16px rgba(183,166,245,.6); }
+      .chip-btn.yellow-on[aria-pressed="true"] { background: var(--yellow); box-shadow: 0 4px 0 rgba(42,22,80,.9), 3px 4px 0 rgba(42,22,80,.9), 0 0 16px rgba(255,217,77,.65); }
+      .chip-btn:active { transform: translate(2px,2px); box-shadow: 0 2px 0 rgba(42,22,80,.9), 1px 2px 0 rgba(42,22,80,.9); }
+      .icon-btn {
+        width: 46px; height: 46px; border-radius: 15px; flex: none;
+        border: 3px solid var(--ink); display: inline-flex; align-items: center; justify-content: center;
+        cursor: pointer; box-shadow: var(--shadow-sm); background: var(--lav);
+      }
+      .icon-btn.pink { background: var(--pink); }
+      .icon-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 rgba(42,22,80,.9); }
+      .icon-btn svg { width: 22px; height: 22px; }
+      .section-tag {
+        font-size: .78rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase;
+        color: var(--purple-deep); display: flex; align-items: center; gap: 8px;
+      }
+      h2.card-title { font-size: 1.65rem; margin: 6px 0 4px; line-height: 1.12; }
+      .sub { color: var(--ink-soft); font-weight: 700; margin: 0; line-height: 1.45; }
+
+      /* ---------- app header (part of the mockup) ---------- */
+      .appbar {
+        background: var(--cream); border: 3px solid var(--ink); border-radius: 24px;
+        box-shadow: var(--shadow); padding: 12px 16px;
+        display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+      }
+      .appbar .logo { font-size: 1.45rem; text-align: center; flex: 1; white-space: nowrap; }
+      .appbar .logo .spark { color: var(--pink-hot); }
+      .navrow { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 26px; }
+      .navrow a {
+        border: 2.5px solid var(--ink); border-radius: 999px; background: var(--card);
+        color: var(--ink); text-decoration: none; font-weight: 900; font-size: .85rem;
+        padding: 7px 16px; box-shadow: 3px 3px 0 rgba(42,22,80,.85);
+        display: inline-flex; align-items: center; min-height: 2.25rem;
+      }
+      .navrow a.hot { background: var(--pink); box-shadow: 3px 3px 0 rgba(42,22,80,.85), 0 0 18px rgba(249,93,155,.55); }
+
+      /* ---------- hero ---------- */
+      .hero { text-align: center; padding: 30px 22px 26px; box-shadow: var(--shadow), 0 0 46px rgba(249,93,155,.45); }
+      .hero h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 14px 0 6px; line-height: 1.05; }
+      .hero .sub { font-size: 1.05rem; }
+      .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+      .hero-stats { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+
+      /* ---------- vector field ---------- */
+      .field-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between; }
+      .field-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 12px; }
+      .field-frame {
+        border: 3px solid var(--ink); border-radius: 20px; overflow: hidden;
+        background: #3d2f66; position: relative;
+      }
+      canvas#fieldCanvas { display: block; width: 100%; height: 340px; touch-action: manipulation; cursor: pointer; }
+      @media (max-width: 640px) { canvas#fieldCanvas { height: 272px; } }
+      .pill.wrap { white-space: normal; text-align: center; line-height: 1.45; }
+      .field-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+      .dot-key { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--ink); display: inline-block; }
+      .selected-readout {
+        margin-top: 14px; background: var(--lav-soft); border: 2.5px solid var(--ink);
+        border-radius: 16px; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+      }
+
+      /* ---------- charts row ---------- */
+      .grid-2 { display: grid; grid-template-columns: 3fr 2fr; gap: 26px; }
+      @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; gap: 0; } }
+      .chart-box { border: 3px solid var(--ink); border-radius: 16px; background: var(--card); padding: 10px 6px 4px; margin-top: 14px; }
+      .chart-box svg { display: block; width: 100%; height: auto; }
+      .bar-hit { cursor: pointer; }
+      .bar-hit:focus-visible, .filing-row:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+      .epoch-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+      input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--pink-hot); height: 2.25rem; }
+
+      /* ---------- decision 1 ---------- */
+      .harness-head { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+      .harness-ico {
+        width: 52px; height: 52px; border-radius: 16px; background: var(--yellow);
+        border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; flex: none;
+        box-shadow: var(--shadow-sm);
+      }
+      .harness-ico svg { width: 26px; height: 26px; }
+      .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+      @media (max-width: 820px) { .score-grid { grid-template-columns: 1fr; } }
+      .score-card { border: 3px solid var(--ink); border-radius: 20px; padding: 16px; box-shadow: var(--shadow-sm); }
+      .score-card.c-pink { background: var(--pink-soft); }
+      .score-card.c-yellow { background: var(--yellow-soft); box-shadow: var(--shadow-sm), 0 0 20px rgba(255,217,77,.45); }
+      .score-card.c-sky-pop { background: var(--sky-soft); }
+      .score-card.c-lav { background: var(--lav-soft); }
+      .score-card.c-sky { background: var(--sky-soft); }
+      .score-big { font-family: "Nunito", system-ui, sans-serif; font-weight: 900; letter-spacing: -.02em; font-size: 64px; font-style: normal; line-height: 1; margin: 10px 0 6px; }
+      .nov-big { font-family: "Nunito", system-ui, sans-serif; font-weight: 900; letter-spacing: -.02em; font-size: 64px; font-style: normal; line-height: .95; display: inline-block; }
+      @media (max-width: 560px) { .score-big, .nov-big { font-size: 52px; } }
+      .meter { height: 16px; border: 2.5px solid var(--ink); border-radius: 999px; background: var(--card); overflow: hidden; margin-top: 10px; }
+      .meter > div { height: 100%; background: var(--pink-hot); border-radius: 999px; transition: width .5s ease; }
+      .meter.lav > div { background: var(--purple); }
+      .meter.yellow > div { background: var(--yellow-deep); }
+      .meter.sky > div { background: var(--sky); }
+      .why-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+      /* ---------- filings ---------- */
+      .filing-row {
+        display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+        background: var(--card); border: 2.5px solid var(--ink); border-radius: 16px;
+        padding: 12px 14px; margin-top: 10px; cursor: pointer; font-family: "Nunito", sans-serif;
+        box-shadow: 3px 3px 0 rgba(42,22,80,.8); color: var(--ink);
+      }
+      .filing-row[aria-pressed="true"] { background: var(--cream); border-width: 3px; }
+      .filing-row:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 rgba(42,22,80,.8); }
+      .ticker-badge {
+        width: 52px; height: 52px; flex: none; border-radius: 14px; border: 2.5px solid var(--ink);
+        display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: .82rem;
+        background: var(--lav); font-family: "JetBrains Mono", monospace;
+      }
+      .ticker-badge.g { background: var(--yellow); }
+      .filing-main { flex: 1; min-width: 0; }
+      .filing-main .fname { font-weight: 900; font-size: 1rem; }
+      .filing-main .fmeta { color: var(--ink-soft); font-size: .83rem; font-weight: 700; }
+      .nov-pill { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: .8rem; }
+      .nov-hi { background: var(--pink); } .nov-mid { background: var(--yellow-soft); } .nov-lo { background: var(--sky-soft); }
+
+      /* ---------- pipeline ---------- */
+      .pipe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+      .pipe-step { text-align: center; }
+      .pipe-ico {
+        width: 58px; height: 58px; border-radius: 16px; border: 3px solid var(--ink);
+        display: flex; align-items: center; justify-content: center; margin: 0 auto 5px;
+        box-shadow: var(--shadow-sm);
+      }
+      .pipe-ico svg { width: 26px; height: 26px; }
+      .pipe-step span { font-size: .8rem; font-weight: 900; }
+      .pipe-arrow { font-weight: 900; color: var(--purple-deep); font-size: 1.1rem; }
+
+      /* ---------- model stack ---------- */
+      .model-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+      @media (max-width: 700px) { .model-grid { grid-template-columns: 1fr; } }
+      .model-card { border: 3px solid var(--ink); border-radius: 20px; padding: 16px; background: var(--card); box-shadow: var(--shadow-sm); }
+      .model-card h3 { margin: 8px 0 2px; font-size: 1.2rem; }
+      .boundary { background: var(--lav-soft); border: 2px solid var(--lav); border-radius: 12px; padding: 10px 12px; font-size: .86rem; font-weight: 700; color: var(--ink-soft); margin-top: 10px; line-height: 1.45; }
+
+      /* ---------- kaomoji + tokens ---------- */
+      .kao { text-align: center; padding: 18px 10px 8px; }
+      .kao .face { font-size: 1.9rem; font-weight: 900; letter-spacing: .04em; }
+      .swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+      .swatch { border: 2.5px solid var(--ink); border-radius: 12px; padding: 8px 12px; font-family: "JetBrains Mono", monospace; font-size: .76rem; font-weight: 700; box-shadow: 3px 3px 0 rgba(42,22,80,.8); }
+
+      /* ---------- bottom status bar ---------- */
+      .statusbar {
+        position: fixed; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom));
+        width: min(1020px, calc(100% - 20px)); z-index: 40;
+        background: var(--cream); border: 3px solid var(--ink); border-radius: 20px;
+        box-shadow: var(--shadow); padding: 9px 12px;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .statusbar .stext { flex: 1; font-family: "JetBrains Mono", monospace; font-size: .76rem; font-weight: 700; line-height: 1.5; min-width: 0; }
+      .statusbar .sbtn {
+        width: 42px; height: 42px; flex: none; border-radius: 12px; border: 2.5px solid var(--ink);
+        background: var(--card); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+        box-shadow: 3px 3px 0 rgba(42,22,80,.85);
+      }
+      .statusbar .sbtn svg { width: 20px; height: 20px; }
+      .statusbar .sbtn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 rgba(42,22,80,.85); }
+      @media (max-width: 560px) { .statusbar .sbtn.hide-sm { display: none; } .statusbar { padding: 7px 9px; gap: 7px; } .statusbar .stext { font-size: .66rem; line-height: 1.35; max-height: 2.7em; overflow: hidden; } .statusbar .sbtn { width: 38px; height: 38px; } .wrap { padding-bottom: 190px; } }
+
+      .toast {
+        position: fixed; left: 50%; transform: translate(-50%, 20px); bottom: 96px; z-index: 50;
+        background: var(--ink); color: var(--cream); border: 3px solid var(--ink); border-radius: 999px;
+        padding: 10px 20px; font-weight: 900; font-size: .9rem; opacity: 0; pointer-events: none;
+        transition: opacity .25s ease, transform .25s ease; max-width: calc(100% - 32px); text-align: center;
+      }
+      /* ---------- Gemini V2 additions ---------- */
+      .sky-dot { width:10px; height:10px; border-radius:50%; background:var(--sky); border:2px solid var(--ink); display:inline-block; flex:none; }
+      .verdict-toggle { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:14px; justify-content:center; }
+      .company-strip { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+      .diff-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+      @media (max-width:700px){ .diff-grid{grid-template-columns:1fr} }
+      .diff-box { border:3px solid var(--ink); border-radius:18px; padding:16px; box-shadow:var(--shadow-sm); }
+      .diff-box.old { background:var(--lav-soft); }
+      .diff-box.new { background:var(--yellow-soft); }
+      .diff-box p { margin:8px 0 0; line-height:1.55; font-weight:700; color:var(--ink-soft); font-size:.92rem; }
+      .hydrogen-box { margin-top:16px; background:var(--cream); border:3px solid var(--ink); border-radius:18px; padding:16px; box-shadow:var(--shadow-sm); }
+      .tag-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+      .bottom-sheet { border-top:6px solid var(--yellow); }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+      /* ---------- pastel toy pass: rounder, softer, phone-first ---------- */
+      .card { border-width: 2.5px; border-radius: 32px; padding: 20px 18px; box-shadow: var(--shadow), 0 10px 28px rgba(167,139,250,.16); }
+      .appbar { border-width: 2.5px; border-radius: 28px; flex-wrap: wrap; justify-content: center; }
+      .appbar .logo { flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
+      .btn { border-width: 2.5px; border-radius: 999px; }
+      .icon-btn { border-width: 2.5px; border-radius: 999px; }
+      .chart-box, .diff-box, .hydrogen-box, .score-card, .model-card, .selected-readout { border-width: 2.5px; border-radius: 24px; }
+      .field-frame { border-width: 2.5px; border-radius: 28px; }
+      .filing-row { border-radius: 22px; flex-wrap: wrap; }
+      .filing-main { flex: 1 1 160px; }
+      .ticker-badge { border-radius: 999px; }
+      .harness-ico, .pipe-ico { border-width: 2.5px; border-radius: 999px; }
+      .statusbar { border-width: 2.5px; border-radius: 28px; }
+      .pill.novel, .pill.sig { box-shadow: 2px 2px 0 rgba(58,42,94,.55), 0 0 14px rgba(255,236,158,.8); }
+      .btn-yellow { box-shadow: var(--shadow-sm), 0 0 18px rgba(255,236,158,.7); }
+      .chip-btn { box-shadow: 0 3px 0 rgba(58,42,94,.55), 2px 3px 0 rgba(58,42,94,.55); }
+      .hero { box-shadow: var(--shadow), 0 0 36px rgba(255,179,209,.45); }
+      .swatch[style*="#ffec9e"], .swatch[style*="#FFEC9E"] { background: #ffec9e !important; }
+      .swatch[style*="#ffb3d1"], .swatch[style*="#FFB3D1"] { background: #ffb3d1 !important; }
+      .swatch[style*="#c9b8ff"], .swatch[style*="#C9B8FF"] { background: #c9b8ff !important; }
+      .swatch[style*="#a8d8ff"], .swatch[style*="#A8D8FF"] { background: #a8d8ff !important; }
+      .swatch[style*="#a78bfa"], .swatch[style*="#A78BFA"] { background: #a78bfa !important; }
+
+      @media (max-width: 560px) {
+        .wrap { padding: 12px 10px 190px; }
+        .card { padding: 18px 14px; margin-bottom: 20px; border-radius: 28px; }
+        .appbar { padding: 10px 10px; gap: 8px; }
+        .appbar .logo { font-size: 1.18rem; order: 2; flex-basis: 100%; text-align: center; }
+        .appbar .icon-btn:first-child { order: 1; } .appbar .icon-btn { order: 3; width: 40px; height: 40px; }
+        .appbar { justify-content: space-between; } .appbar .logo { flex-basis: auto; order: 2; flex: 1; }
+        .icon-btn { width: 40px; height: 40px; } .icon-btn svg { width: 19px; height: 19px; }
+        .navrow { gap: 7px; margin-bottom: 18px; } .navrow a { font-size: .8rem; padding: 6px 12px; }
+        h2.card-title { font-size: 1.45rem; } .hero h1 { font-size: 1.95rem; }
+        .hero { padding: 22px 14px 20px; } .hero .sub { font-size: .98rem; } .hero .sub br { display: none; }
+        .sub br { display: none; }
+        .hero { padding: 16px 14px 16px; } .hero h1 { margin: 10px 0 4px; }
+        .hero-actions { flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-top: 14px; } .hero-actions .btn { flex: 1 1 42%; padding: 10px 12px; min-height: 2.75rem; font-size: .95rem; } .hero-actions .btn:first-child { flex: 1 1 100%; }
+        .hero-stats { justify-content: stretch; } .hero-stats .pill { flex: 1 1 auto; justify-content: center; white-space: normal; text-align: center; line-height: 1.35; }
+        .pill { white-space: normal; overflow-wrap: anywhere; } .pill.mono { white-space: normal; }
+        .pill.dark.wrap { white-space: normal; line-height: 1.4; text-align: center; justify-content: center; width: auto; max-width: 100%; border-radius: 20px; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; }
+        .field-head { flex-direction: column; } .field-controls { gap: 7px; } .field-controls > span[style*="flex:1"] { display: none; }
+        .chip-btn { font-size: .8rem; padding: 6px 12px; }
+        .company-strip, .verdict-toggle, .tag-row, .why-row, .field-legend { gap: 7px; }
+        .verdict-toggle { justify-content: flex-start; } .verdict-toggle .pill { flex: 1 1 100%; justify-content: center; }
+        .epoch-row { flex-wrap: wrap; } .epoch-row .pill { flex: 1 1 100%; justify-content: center; white-space: normal; }
+        .filing-row { gap: 9px; padding: 11px 12px; } .ticker-badge { width: 46px; height: 46px; font-size: .74rem; }
+        .filing-row .nov-pill { flex: 1 1 auto; text-align: center; justify-content: center; }
+        .harness-head { gap: 10px; } .score-big, .nov-big { font-size: 48px; }
+        .pipe { justify-content: center; gap: 6px; } .pipe-arrow { font-size: .95rem; } .pipe-ico { width: 50px; height: 50px; }
+        .statusbar { gap: 6px; padding: 7px 8px; width: calc(100% - 14px); } .statusbar .sbtn { width: 36px; height: 36px; border-radius: 999px; }
+        .diff-box, .hydrogen-box { padding: 13px; }
+        .kao .face { font-size: 1.55rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ======= app header (mockup chrome) ======= -->
+      <div class="appbar">
+        <button class="icon-btn pink" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#3a2a5e" stroke-width="3" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="logo serif"><span class="spark">✦</span> latent-alpha <span class="spark">✦</span></div>
+        <button class="icon-btn" aria-label="Models">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#3a2a5e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.14-1.4l2-1.55-2-3.46-2.36.95A7 7 0 0 0 14.1 5.1L13.72 2.6h-3.44L9.9 5.1a7 7 0 0 0-2.4 1.44l-2.36-.95-2 3.46 2 1.55a7 7 0 0 0 0 2.8l-2 1.55 2 3.46 2.36-.95a7 7 0 0 0 2.4 1.44l.38 2.5h3.44l.38-2.5a7 7 0 0 0 2.4-1.44l2.36.95 2-3.46-2-1.55c.1-.45.14-.92.14-1.4Z"/></svg>
+        </button>
+        <button class="icon-btn pink" aria-label="Run status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#3a2a5e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3Z"/><path d="M9 12l2 2 4-4.5"/></svg>
+        </button>
+      </div>
+      <nav class="navrow" aria-label="Mockup sections">
+        <a class="hot" href="#verdict">✦ Verdict</a>
+        <a href="#field">Vector Field</a>
+        <a href="#novelty">Novelty Graph</a>
+        <a href="#decision">Decision 1</a>
+        <a href="#whatchanged">What Changed?</a>
+        <a href="#filings">Filings</a>
+        <a href="#models">Model Stack</a>
+      </nav>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;align-items:center">
+        <span class="pill sig">● 7 / 7 stocks synced ✦</span>
+        <span class="pill sky"><span class="sky-dot"></span> Sky = Gemma 4 / steady state</span>
+        <span class="pill yellow">Yellow = pay attention · NOVEL · p &lt; .05</span>
+        <span class="pill mono">status pill → tap for sync drawer (mock)</span>
+      </div>
+
+      <!-- ======= hero / Zone 2: Verdict Card (Gemini's 4-zone structure) ======= -->
+      <section class="card card-cream hero" id="verdict">
+        <span class="pill dark wrap">VERDICT CARD&nbsp;&nbsp;●&nbsp;&nbsp;<span style="color:var(--pink)">Does language shift predict volatility?</span></span>
+        <h1 class="serif" id="greeting">Good evening, Amanda</h1>
+        <p class="sub">The field is warm and listening. Filings drift, language changes —<br />Decision 1 is watching what the drift means for volatility.</p>
+        <div class="hero-actions">
+          <button class="btn btn-yellow" id="runScoreBtn">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="#2a1650"><path d="M12 2l2.2 6.2L21 10l-6.8 1.8L12 18l-2.2-6.2L3 10l6.8-1.8L12 2Z"/></svg>
+            Run Decision 1 Scoring
+          </button>
+          <button class="btn btn-sky" id="hydrogenBtn">✦ Ask Hydrogen</button>
+          <button class="btn" id="addTickerBtn">+ Add a Ticker</button>
+        </div>
+        <div class="hero-stats" aria-label="Verdict statistics">
+          <span class="pill pink" style="font-size:1rem;padding:10px 16px">ρ <strong class="mono" id="rhoPill">— pooled</strong></span>
+          <span class="pill yellow" style="font-size:1rem;padding:10px 16px">p-value · <strong class="mono">n.s. yet</strong></span>
+          <span class="pill sky" style="font-size:1rem;padding:10px 16px">n = <strong class="mono">15 filings</strong></span>
+          <span class="pill"><span class="sky-dot"></span> Model agreement: both spaces when it counts</span>
+        </div>
+        <div class="verdict-toggle" role="group" aria-label="Raw versus filtered novelty">
+          <span style="font-weight:900;font-size:.85rem">Signal:</span>
+          <button class="chip-btn yellow-on" id="rawToggle" aria-pressed="true">Raw Novelty</button>
+          <button class="chip-btn yellow-on" id="filteredToggle" aria-pressed="false">Decision-1 Filtered</button>
+          <span class="pill mono" id="verdictNote">raw: all drift counts, boilerplate included</span>
+        </div>
+        <div class="hydrogen-box" id="hydrogenBox" hidden style="text-align:left">
+          <div class="section-tag">✦ Gemini 4 Hydrogen · Quant Coach</div>
+          <p class="sub" style="margin-top:8px"><strong>In plain English:</strong> Across 15 filings so far, bigger rewrites were sometimes followed by choppier swings — but the sample is still modest and the pattern isn't significant yet. Hydrogen explains the stats; it never cherry-picks settings or gives buy / sell advice.</p>
+        </div>
+        <div class="hero-stats">
+          <span class="pill mono m-gemini">Gemini · purple · gemini-embedding · 1536d</span>
+          <span class="pill mono m-gemma">Gemma · lavender · EmbeddingGemma 2 · 768d</span>
+          <span class="pill mono m-argon">Argon · sky blue</span>
+          <span class="pill mono m-decision">Decision 1 · yellow</span>
+        </div>
+      </section>
+
+      <!-- ======= vector field ======= -->
+      <section class="card" id="field">
+        <div class="field-head">
+          <div>
+            <div class="section-tag">Embedding Space ✦ UMAP projection</div>
+            <h2 class="card-title serif">The Vector Field</h2>
+            <p class="sub">Every filing is a point. The flow shows where the language is drifting —<br />tap a point to inspect it.</p>
+          </div>
+          <span class="pill yellow" id="fieldModePill">flow: live</span>
+        </div>
+        <div class="field-controls" role="group" aria-label="Embedding model">
+          <button class="chip-btn gemini-on" id="embGemini" aria-pressed="true">Gemini embeddings · 1536d</button>
+          <button class="chip-btn gemma-on" id="embGemma" aria-pressed="false">Gemma 4 embeddings</button>
+          <span style="flex:1"></span>
+          <button class="chip-btn" id="projUmap" aria-pressed="true">UMAP</button>
+          <button class="chip-btn" id="projPca" aria-pressed="false">PCA</button>
+          <button class="chip-btn" id="flowToggle" aria-pressed="true">⏸ Pause flow</button>
+        </div>
+        <div class="field-frame">
+          <canvas id="fieldCanvas" aria-label="Animated embedding vector field with filing points. Use the filing list below to select a filing."></canvas>
+        </div>
+        <div class="field-legend">
+          <span class="pill"><span class="dot-key" style="background:var(--pink-hot)"></span> high novelty</span>
+          <span class="pill"><span class="dot-key" style="background:var(--yellow)"></span> shifting</span>
+          <span class="pill"><span class="dot-key" style="background:var(--sky)"></span> steady</span>
+          <span class="pill mono" id="fieldDimPill">space: gemini-embedding · 1536d → 2d</span>
+        </div>
+        <div class="selected-readout" id="fieldReadout" aria-live="polite"></div>
+      </section>
+
+      <!-- ======= novelty graph + loss curve ======= -->
+      <div class="grid-2">
+        <section class="card" id="novelty" style="margin-bottom:26px">
+          <div class="section-tag"><span class="sky-dot"></span> Novelty vs. Realized Vol ✦</div>
+          <h2 class="card-title serif">Novelty Graph</h2>
+          <p class="sub">Chunkier pink bars: narrative novelty (1 − cosine) as a 0–100 percentile from the Embedding Harness.<br />Thicker purple line: realized vol, 30 days after filing — big candy-ring dots, labels in white pills so 0.31 / 0.38 never collide. Tap a bar.</p>
+          <div class="company-strip" role="group" aria-label="Companies">
+            <button class="chip-btn" aria-pressed="true">NVDA</button>
+            <button class="chip-btn sky-on" aria-pressed="false">GOOGL</button>
+            <button class="chip-btn" aria-pressed="false">MSFT</button>
+            <button class="chip-btn" aria-pressed="false">META</button>
+            <button class="chip-btn" aria-pressed="false">AMZN</button>
+            <button class="chip-btn" aria-pressed="false">AMD</button>
+            <button class="chip-btn" aria-pressed="false">AVGO</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="chip-btn" aria-pressed="true">MD&amp;A</button>
+            <button class="chip-btn sky-on" aria-pressed="false">Risk Factors</button>
+            <span class="pill sky">0–100 novelty percentile</span>
+          </div>
+          <div class="chart-box">
+            <svg id="noveltyChart" viewBox="0 0 520 250" role="img" aria-label="Bar chart of filing novelty with realized volatility line overlay"></svg>
+          </div>
+          <div class="why-row">
+            <span class="pill pink" id="novSelPill">selected: —</span>
+            <span class="pill yellow">pooled n = 15 · NVDA + GOOGL</span>
+            <span class="pill">Spearman ρ · not significant yet</span>
+          </div>
+        </section>
+
+        <section class="card" style="margin-bottom:26px">
+          <div class="section-tag"><span class="sky-dot"></span> Scoring Head · Training ⚡</div>
+          <h2 class="card-title serif">Loss Curves</h2>
+          <p class="sub">Real idea from Gemini: a small 40-epoch scoring head trained on novelty + Decision 1 rubric scores to predict 30-day vol. Scrub the epoch slider — train vs. val, live in JS in the real build.</p>
+          <div class="chart-box">
+            <svg id="lossChart" viewBox="0 0 340 210" role="img" aria-label="Training and validation loss curves"></svg>
+          </div>
+          <div class="epoch-row">
+            <label for="epochSlider" style="font-weight:900; font-size:.85rem">epoch</label>
+            <input type="range" id="epochSlider" min="1" max="40" value="40" />
+            <span class="pill mono" id="epochPill">ep 40 · train 0.18 · val 0.24</span>
+          </div>
+          <div class="why-row">
+            <span class="pill mono">run: d1-finetune-014</span>
+            <span class="pill mint">checkpoint saved ✓</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- ======= decision 1 ======= -->
+      <section class="card" id="decision">
+        <div class="harness-head">
+          <div class="harness-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3a2a5e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.4"/></svg>
+          </div>
+          <div style="flex:1; min-width:220px">
+            <div class="section-tag">Decision Model · Scoring</div>
+            <h2 class="card-title serif" style="margin-top:2px">Gemini Decision 1</h2>
+            <span class="pill mono m-decision">gemini-decision-1</span>
+            <span class="pill yellow">MOCK SCORES</span>
+          </div>
+          <span class="pill mint">● model online</span>
+        </div>
+        <div class="boundary"><strong>Permission boundary:</strong> Reads novelty vectors, drift features &amp; filing metadata only. Never places trades, never sees a portfolio. It scores — Amanda decides.</div>
+
+        <p class="sub" style="margin-top:16px">Scoring <strong id="scoreTarget">—</strong>:</p>
+        <div class="tag-row" aria-label="Decision 1 category tags">
+          <span class="pill sig">AI CapEx · 94%</span>
+          <span class="pill sky">Export &amp; Supply</span>
+          <span class="pill pink">Guidance / Demand</span>
+          <span class="pill">Legal / Regulatory</span>
+          <span class="pill" style="opacity:.65">Boilerplate · dimmed out</span>
+          <span class="pill yellow">Materiality 4 / 5</span>
+          <span class="pill">Substantive confidence %</span>
+        </div>
+        <div class="score-grid">
+          <div class="score-card c-yellow">
+            <div class="section-tag">Signal Score · the key number · yellow</div>
+            <div class="score-big serif" id="sigScore">—</div>
+            <div class="sub" id="sigLabel" style="font-size:.88rem">—</div>
+            <div class="meter yellow"><div id="sigMeter" style="width:0%"></div></div>
+          </div>
+          <div class="score-card c-lav">
+            <div class="section-tag">Confidence</div>
+            <div class="score-big serif" id="confScore">—</div>
+            <div class="sub" id="confLabel" style="font-size:.88rem">—</div>
+            <div class="meter lav"><div id="confMeter" style="width:0%"></div></div>
+          </div>
+          <div class="score-card c-sky">
+            <div class="section-tag">Vol Outlook · 30d</div>
+            <div class="score-big serif" id="volScore">—</div>
+            <div class="sub" id="volLabel" style="font-size:.88rem">—</div>
+            <div class="meter sky"><div id="volMeter" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="why-row" id="whyRow"></div>
+      </section>
+
+      <!-- ======= Zone 4: What Changed? (slide-up sheet in the real build) ======= -->
+      <section class="card bottom-sheet" id="whatchanged">
+        <div class="section-tag"><span class="sky-dot"></span> What Changed? ✦ Show me the receipt</div>
+        <h2 class="card-title serif">Old Paragraph vs. New Paragraph</h2>
+        <p class="sub">In the real build this slides up when you tap a bar or dot — excerpts cached at sync, no re-download. Hydrogen's plain-English summary sits on top, gated by Decision 1 so it only runs on substantive shifts.</p>
+        <div class="hydrogen-box">
+          <div class="section-tag">✦ Hydrogen · Plain-English Translator</div>
+          <p class="sub" style="margin-top:8px" id="hydrogenSummary">In plain English: the selected filing rewrote its risk and demand language — the kind of shift Decision 1 tags and scores above. Tap another filing and this summary follows it.</p>
+          <div class="tag-row"><span class="pill sig">Decision 1 gated ✓</span><span class="pill sky">Cached · runs once</span><span class="pill pink">No buy / sell advice</span></div>
+        </div>
+        <div class="diff-grid">
+          <div class="diff-box old"><span class="pill">Before · prior filing</span><p id="oldPara">“Demand for our data-center products remains strong, subject to supply constraints and export regulations as previously described.”</p></div>
+          <div class="diff-box new"><span class="pill yellow">After · this filing ✦ changed</span><p id="newPara">“Demand is now concentrated among a small number of large customers for custom AI accelerators, and new export controls could materially limit shipments in coming quarters.”</p></div>
+        </div>
+      </section>
+
+      <!-- ======= filings ======= -->
+      <section class="card" id="filings">
+        <div class="field-head">
+          <div>
+            <div class="section-tag">SEC Corpus · EDGAR ✦</div>
+            <h2 class="card-title serif">Filings</h2>
+            <p class="sub">Tap a filing to load it into the field, the graph, and Decision 1.</p>
+          </div>
+          <span class="pill sky" id="corpusPill">8 shown · mock corpus</span>
+        </div>
+        <div class="field-controls" role="group" aria-label="Filter filings">
+          <button class="chip-btn f-filter" data-f="all" aria-pressed="true">All</button>
+          <button class="chip-btn f-filter" data-f="10-K" aria-pressed="false">10-K</button>
+          <button class="chip-btn f-filter" data-f="10-Q" aria-pressed="false">10-Q</button>
+          <button class="chip-btn yellow-on f-filter" data-f="hi" aria-pressed="false">High novelty ✦</button>
+        </div>
+        <div id="filingList"></div>
+      </section>
+
+      <!-- ======= pipeline ======= -->
+      <section class="card card-cream">
+        <div class="section-tag">Pipeline Overview ✦</div>
+        <div class="pipe" id="pipeRow">
+          <div class="pipe-step"><div class="pipe-ico" style="background:var(--sky-soft)"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2a5e" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6V3Z"/><path d="M9 12h7M9 16h7"/></svg></div><span>Filings</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-step"><div class="pipe-ico" style="background:var(--pink-soft)"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2a5e" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h13"/></svg></div><span>Chunk</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-step"><div class="pipe-ico" style="background:var(--lav-soft)"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2a5e" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div><span>Embed</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-step"><div class="pipe-ico" style="background:var(--yellow-soft)"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2a5e" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></div><span>Novelty</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-step"><div class="pipe-ico" style="background:var(--yellow)"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2a5e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/></svg></div><span>Decision 1</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-step"><div class="pipe-ico" style="background:var(--pink-soft)"><svg viewBox="0 0 24 24" fill="#2a1650"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></svg></div><span>Hydrogen</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-step"><div class="pipe-ico" style="background:var(--mint-soft)"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2a5e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M14 6h4v4"/></svg></div><span>Vol Test</span></div>
+        </div>
+      </section>
+
+      <!-- ======= model stack ======= -->
+      <section class="card" id="models">
+        <div class="section-tag">Model Stack ✦ Harness</div>
+        <h2 class="card-title serif">Who Does What</h2>
+        <div class="model-grid">
+          <div class="model-card">
+            <span class="pill m-gemini">EMBEDDING · PRIMARY</span><span class="pill mint" style="margin-left:6px">● online</span>
+            <h3 class="serif">Gemini Embeddings</h3>
+            <span class="pill mono m-gemini">gemini-embedding · 1536d</span>
+            <div class="boundary"><strong>Role:</strong> Filing chunks → vectors. The space the field is drawn in. Novelty is measured as distance from the prior filing in this space.</div>
+          </div>
+          <div class="model-card">
+            <span class="pill m-gemma">EMBEDDING · SECOND OPINION</span><span class="pill mint" style="margin-left:6px">● online</span>
+            <h3 class="serif">Gemma 4 Embeddings</h3>
+            <span class="pill mono m-gemma">gemma-4 · embeddings</span>
+            <div class="boundary"><strong>Role:</strong> An independent embedding space. If a filing is novel in <em>both</em> spaces, the drift is real — not one model's quirk.</div>
+          </div>
+          <div class="model-card">
+            <span class="pill m-decision">DECISION MODEL · YELLOW</span><span class="pill yellow" style="margin-left:6px">MOCK SCORES</span>
+            <h3 class="serif">Gemini Decision 1 — The Judge</h3>
+            <span class="pill mono m-decision">gemini-decision-1</span>
+            <div class="boundary"><strong>Role:</strong> Embeddings say <em>how much</em> changed; Decision 1 says <em>why</em> — boilerplate filter, category tag, materiality 1–5, and gatekeeper for Hydrogen. Calibrated probabilities, no text output. Scores only — it never trades.</div>
+          </div>
+          <div class="model-card">
+            <span class="pill pink">TRANSLATOR · COACH</span><span class="pill mint" style="margin-left:6px">● online</span>
+            <h3 class="serif">Gemini 4 Hydrogen</h3>
+            <span class="pill mono" style="background:var(--pink-soft)">gemini-4-hydrogen</span>
+            <div class="boundary"><strong>Role:</strong> The only model that writes sentences. Translates old vs. new paragraphs into plain English and coaches Amanda through ρ, p, and vol — without cherry-picking settings or giving trading advice.</div>
+          </div>
+          <div class="model-card">
+            <span class="pill m-argon">ROUTER · STRUCTURE</span><span class="pill mint" style="margin-left:6px">● online</span>
+            <h3 class="serif">Gemini 4 Argon</h3>
+            <span class="pill mono m-argon">gemini-4-argon</span>
+            <div class="boundary"><strong>Role:</strong> Routes filings, reads document structure (sections, risk factors, MD&amp;A), and hands clean chunks to the embedders.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======= lab ready + handoff tokens ======= -->
+      <div class="grid-2">
+        <section class="card kao" style="margin-bottom:26px">
+          <div class="face">( \ (</div>
+          <div class="face" style="font-size:1.3rem">( -.- ) <span style="color:var(--sky); font-size:1rem">z<sup>z</sup></span></div>
+          <div style="margin-top:10px"><span class="pill pink">lab ready</span></div>
+          <p class="sub" style="margin-top:12px; font-size:.9rem">Mockup for the latent-alpha redo — all scores on this screen are placeholder mock data that shows the look and the flow. The real run so far: pooled NVDA + GOOGL, n = 15, novelty → vol not significant yet.</p>
+        </section>
+        <section class="card" style="margin-bottom:26px">
+          <div class="section-tag">For Gemini ✦ The Look, In Tokens</div>
+          <h2 class="card-title serif" style="font-size:1.35rem">Design Tokens</h2>
+          <div class="swatches">
+            <span class="swatch" style="background:#fffbe8">cream #FFFBE8</span>
+            <span class="swatch" style="background:#ffb3d1">pink #FFB3D1</span>
+            <span class="swatch" style="background:#c9b8ff">lavender #C9B8FF</span>
+            <span class="swatch" style="background:#ffec9e">yellow #FFEC9E</span>
+            <span class="swatch" style="background:#a8d8ff">sky #A8D8FF</span>
+            <span class="swatch" style="background:#a78bfa;color:#2f2152">purple #A78BFA</span>
+            <span class="swatch" style="background:#3a2a5e; color:#fffbe8">ink #3A2A5E</span>
+          </div>
+          <div class="section-tag" style="margin-top:16px">Colour jobs ✦</div>
+          <div class="swatches">
+            <span class="swatch" style="background:#ffb3d1">Pink · high novelty</span>
+            <span class="swatch" style="background:#a8d8ff">Sky · Gemma 4 / steady</span>
+            <span class="swatch" style="background:#ffec9e">Yellow · active / NOVEL / significance</span>
+            <span class="swatch" style="background:#a78bfa;color:#2f2152">Purple · vol line / Gemini</span>
+          </div>
+          <div class="section-tag" style="margin-top:16px">One colour per model ✦</div>
+          <div class="swatches">
+            <span class="swatch" style="background:#a78bfa; color:#2f2152">Gemini · purple</span>
+            <span class="swatch" style="background:#c9b8ff">Gemma · lavender</span>
+            <span class="swatch" style="background:#a8d8ff">Argon · sky</span>
+            <span class="swatch" style="background:#ffec9e">Decision 1 · yellow</span>
+            <span class="swatch" style="background:#ffb3d1">Hydrogen · pink ✦</span>
+          </div>
+          <p class="sub" style="margin-top:14px; font-size:.92rem">Rounded chunky sans everywhere (Nunito 900 for headings &amp; big numbers, Nunito 700 for body) · mono for model IDs &amp; metrics (JetBrains Mono) — no serif. Readability pass: cream cards (#FFFBE8 / #FFFEFA) with dark ink text (#2F2152) in both light and dark system modes — cards never flip to dark purple, so there's no purple-on-purple text. Pastel fills always pair with dark ink; section labels use a deeper readable purple (#5F3EC4). Pastel toy edition: softer ink outlines, big bubbly 32px corners, pill-shaped buttons, and gentle pastel shadows <em>plus</em> a soft pink glow on the hero and active pills. Faint dot grid over the lavender, like graph paper. <strong>Yellow is a pale pastel butter (#FFEC9E)</strong> — still the pay-attention colour for NOVEL filings, the key number, and significance, just soft and creamy, never saturated. Everything stacks cleanly at phone width — no overlapping pills, buttons, or chart labels. Tappable things stay chunky and squish on press; read-only pills stay flat. Big scores are huge chunky sans numerals — the data is the typography.</p>
+        </section>
+      </div>
+    </div>
+
+    <!-- ======= bottom status bar ======= -->
+    <div class="statusbar" role="status">
+      <span class="stext" id="statusText">✓ EDGAR · ✓ Novelty · ◐ Decision 1 · ✦ Hydrogen ready</span>
+      <button class="sbtn" id="dockHydrogen" aria-label="Ask Hydrogen" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="#2a1650"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></svg></button>
+      <button class="sbtn hide-sm" data-toast="Terminal is decorative in the mockup" aria-label="Terminal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3a2a5e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l5 5-5 5M12 19h7"/></svg>
+      </button>
+      <button class="sbtn hide-sm" data-toast="Corpus: 15 filings pooled · NVDA + GOOGL" aria-label="Corpus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3a2a5e" stroke-width="2.4" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Z"/></svg>
+      </button>
+      <button class="sbtn" id="statusFieldBtn" aria-label="Jump to vector field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3a2a5e" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-9M22 20H2"/></svg>
+      </button>
+      <button class="sbtn" id="statusTopBtn" aria-label="Back to top">
+        <svg viewBox="0 0 24 24" fill="#ff8fab"><path d="M12 3l2.2 6.2L21 11l-6.8 1.8L12 19l-2.2-6.2L3 11l6.8-1.8L12 3Z"/></svg>
+      </button>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      (function () {
+        "use strict";
+        var $ = function (id) { return document.getElementById(id); };
+
+        /* ---------------- data (mock corpus) ---------------- */
+        var FILINGS = [
+          { id: "nvda-fy24", ticker: "NVDA", name: "NVIDIA Corporation", form: "10-K", period: "FY2024", date: "Feb 2024",
+            novelty: 0.31, vol: 0.34, signal: 0.22, conf: 0.58,
+            ux: 0.16, uy: 0.68, px: 0.15, py: 0.26, lu: "below", lp: "above",
+            why: ["baseline year", "data-center language steady", "risk factors unchanged"],
+            changed: "First full year of the AI build-out narrative — the baseline everything else is measured against." },
+          { id: "googl-23", ticker: "GOOGL", name: "Alphabet Inc.", form: "10-K", period: "FY2023", date: "Feb 2024",
+            novelty: 0.28, vol: 0.22, signal: 0.12, conf: 0.52,
+            ux: 0.47, uy: 0.82, px: 0.52, py: 0.20, lu: "above", lp: "above",
+            why: ["baseline year", "AI mentions rising slowly", "ad language stable"],
+            changed: "Alphabet's baseline filing — search and cloud language much as the year before." },
+          { id: "nvda-q2", ticker: "NVDA", name: "NVIDIA Corporation", form: "10-Q", period: "Q2 FY25", date: "Aug 2024",
+            novelty: 0.38, vol: 0.41, signal: 0.35, conf: 0.61,
+            ux: 0.31, uy: 0.42, px: 0.30, py: 0.52, lu: "above", lp: "below",
+            why: ["capex language expanding", "supply-chain wording shifts", "new customer-concentration note"],
+            changed: "Capex and supply-chain language starts to move — the drift begins here." },
+          { id: "googl-q1", ticker: "GOOGL", name: "Alphabet Inc.", form: "10-Q", period: "Q1 2024", date: "Apr 2024",
+            novelty: 0.35, vol: 0.26, signal: 0.18, conf: 0.55,
+            ux: 0.69, uy: 0.66, px: 0.58, py: 0.34, lu: "below", lp: "below",
+            why: ["cloud segment reworded", "AI capex appears", "risk factors mostly stable"],
+            changed: "Cloud and AI-capex wording nudges forward; the rest of the story holds still." },
+          { id: "nvda-q3", ticker: "NVDA", name: "NVIDIA Corporation", form: "10-Q", period: "Q3 FY25", date: "Nov 2024",
+            novelty: 0.57, vol: 0.52, signal: 0.63, conf: 0.74,
+            ux: 0.43, uy: 0.19, px: 0.42, py: 0.70, lu: "above", lp: "below",
+            why: ["new product-cycle language", "export-control risk rewritten", "gross-margin story shifts"],
+            changed: "A new product cycle enters the text and the export-control risk section is rewritten." },
+          { id: "googl-q2", ticker: "GOOGL", name: "Alphabet Inc.", form: "10-Q", period: "Q2 2024", date: "Jul 2024",
+            novelty: 0.44, vol: 0.31, signal: 0.41, conf: 0.66,
+            ux: 0.87, uy: 0.46, px: 0.80, py: 0.52, lu: "above", lp: "above",
+            why: ["AI product language broadens", "regulatory risk grows", "capex guidance reworded"],
+            changed: "AI product language spreads across segments and regulatory risk takes more room." },
+          { id: "nvda-fy25", ticker: "NVDA", name: "NVIDIA Corporation", form: "10-K", period: "FY2025", date: "Feb 2025",
+            novelty: 0.72, vol: 0.58, signal: 0.81, conf: 0.83,
+            ux: 0.64, uy: 0.15, px: 0.64, py: 0.84, lu: "below", lp: "above",
+            why: ["narrative regime change", "new segment framing", "risk factors substantially rewritten"],
+            changed: "The big one: segment framing, demand language, and risk factors all move at once." },
+          { id: "googl-24", ticker: "GOOGL", name: "Alphabet Inc.", form: "10-K", period: "FY2024", date: "Feb 2025",
+            novelty: 0.61, vol: 0.44, signal: 0.68, conf: 0.77,
+            ux: 0.88, uy: 0.17, px: 0.88, py: 0.70, lu: "above", lp: "below",
+            why: ["AI woven through every segment", "workforce language changes", "legal-risk section expands"],
+            changed: "AI language is woven through every segment and the legal-risk section expands." }
+        ];
+        var selected = FILINGS[6]; /* NVDA FY2025 — the interesting one */
+        var proj = "umap";
+        var embModel = "gemini";
+
+        function novClass(n) { return n >= 0.55 ? "nov-hi" : (n >= 0.40 ? "nov-mid" : "nov-lo"); }
+        function novWord(n) { return n >= 0.55 ? "high drift" : (n >= 0.40 ? "shifting" : "steady"); }
+        function dotColor(n) { return n >= 0.55 ? "#ff8fab" : (n >= 0.40 ? "#ffec9e" : "#a8d8ff"); }
+
+        /* ---------------- toast ---------------- */
+        var toastTimer = null;
+        function toast(msg) {
+          var t = $("toast"); t.textContent = msg; t.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+        }
+
+        /* ---------------- greeting ---------------- */
+        (function () {
+          var h = new Date().getHours();
+          var g = h < 5 ? "Up late, Amanda" : h < 12 ? "Good morning, Amanda" : h < 18 ? "Good afternoon, Amanda" : "Good evening, Amanda";
+          $("greeting").textContent = g;
+        })();
+
+        /* ---------------- selection ---------------- */
+        function selectFiling(f, announce) {
+          selected = f;
+          renderReadout(); renderScores(false); renderNoveltyChart(); renderFilingList(currentFilter);
+          if (announce) toast(f.ticker + " " + f.form + " · " + f.period + " loaded ✦");
+        }
+
+        function renderReadout() {
+          var f = selected;
+          $("fieldReadout").innerHTML =
+            "<span class='pill dark'>" + f.ticker + "</span>" +
+            "<strong>" + f.form + " · " + f.period + "</strong>" +
+            "<span style='display:inline-flex; align-items:baseline; gap:8px'><span class='serif nov-big'>" + f.novelty.toFixed(2) + "</span><span style='font-weight:900; font-size:.8rem'>novelty · " + Math.round(f.novelty*100) + " / 100 percentile</span></span>" +
+            (f.novelty >= 0.55 ? "<span class='pill novel'>✦ NOVEL</span>" : "<span class='pill " + novClass(f.novelty) + "'>" + novWord(f.novelty) + "</span>") +
+            (f.novelty >= 0.55 ? "<span class='pill sky'>✓ Model agreement · both spaces</span>" : "<span class='pill'>One space so far</span>") +
+            "<span style='font-weight:700; color:var(--ink-soft)'>" + f.changed + "</span>";
+          var hs = $("hydrogenSummary"); if (hs) hs.textContent = "In plain English: " + f.changed + " Decision 1 scored this " + f.ticker + " " + f.period + " filing at +" + f.signal.toFixed(2) + " with " + Math.round(f.conf*100) + "% confidence — substantive, not boilerplate, on the mock data.";
+          $("novSelPill").textContent = "selected: " + f.ticker + " " + f.form + " " + f.period + " · novelty " + f.novelty.toFixed(2);
+        }
+
+        function renderScores(animate) {
+          var f = selected;
+          $("scoreTarget").textContent = f.ticker + " " + f.form + " · " + f.period + " (" + f.date + ")";
+          function set(id, val) { $(id).textContent = val; }
+          if (animate) {
+            var steps = 14, i = 0;
+            var iv = setInterval(function () {
+              i++;
+              var k = i / steps;
+              set("sigScore", "+" + (f.signal * k).toFixed(2));
+              set("confScore", Math.round(f.conf * 100 * k) + "%");
+              set("volScore", "+" + Math.round((f.vol - 0.28) * 100 * k) + "%");
+              if (i >= steps) clearInterval(iv);
+            }, 45);
+          } else {
+            set("sigScore", "+" + f.signal.toFixed(2));
+            set("confScore", Math.round(f.conf * 100) + "%");
+            set("volScore", "+" + Math.round((f.vol - 0.28) * 100) + "%");
+          }
+          $("sigLabel").textContent = f.signal >= 0.6 ? "Strong narrative shift — the story changed." : f.signal >= 0.35 ? "Noticeable drift from the prior filing." : "Mild drift — mostly the same story.";
+          $("confLabel").textContent = "Novel in " + (f.novelty >= 0.55 ? "both embedding spaces" : "one embedding space") + " · n = 15 pooled.";
+          $("volLabel").textContent = "Realized vol after filing: " + Math.round(f.vol * 100) + "% annualized.";
+          $("sigMeter").style.width = Math.round(f.signal * 100) + "%";
+          $("confMeter").style.width = Math.round(f.conf * 100) + "%";
+          $("volMeter").style.width = Math.round(f.vol * 100) + "%";
+          $("whyRow").innerHTML = "<span style='font-weight:900'>Why:</span>" + f.why.map(function (w) {
+            return "<span class='pill'>" + w + "</span>";
+          }).join("");
+        }
+
+        /* ---------------- novelty chart ---------------- */
+        function renderNoveltyChart() {
+          var svg = $("noveltyChart");
+          var W = 520, H = 250, base = 205, top = 25, plotH = base - top;
+          var n = FILINGS.length, slot = (W - 50) / n, bw = Math.min(48, slot - 10);
+          var s = "";
+          /* gridlines + y labels */
+          [0, 0.25, 0.5, 0.75, 1].forEach(function (v) {
+            var y = base - v * plotH;
+            s += "<line x1='38' y1='" + y + "' x2='" + (W - 8) + "' y2='" + y + "' stroke='#d9cdfc' stroke-width='1.5'/>";
+            s += "<text x='32' y='" + (y + 4) + "' text-anchor='end' font-family='JetBrains Mono' font-size='10' font-weight='700' fill='#4a3577'>" + v.toFixed(2).replace('0.', '.') + "</text>";
+          });
+          var pts = [];
+          FILINGS.forEach(function (f, i) {
+            var cx = 45 + slot * i + slot / 2;
+            var bh = f.novelty * plotH, by = base - bh;
+            var sel = f.id === selected.id;
+            s += "<g class='bar-hit' data-fid='" + f.id + "' tabindex='0' role='button' aria-label='Select " + f.ticker + " " + f.period + "'>";
+            s += "<rect x='" + (cx - bw / 2 - 5) + "' y='" + top + "' width='" + (bw + 10) + "' height='" + plotH + "' fill='transparent'/>";
+            s += "<rect x='" + (cx - bw / 2) + "' y='" + by + "' width='" + bw + "' height='" + bh + "' rx='10' fill='#ffb3d1' stroke='#3a2a5e' stroke-width='" + (sel ? 4 : 3) + "'/>";
+            /* white pill label floated above bar — fixes 0.31 / 0.38 collision with vol dots */
+            var label = f.novelty.toFixed(2), lw = 38;
+            s += "<g><rect x='" + (cx - lw/2) + "' y='" + (by - 26) + "' width='" + lw + "' height='18' rx='9' fill='#fffef8' stroke='#3a2a5e' stroke-width='2'/><text x='" + cx + "' y='" + (by - 13) + "' text-anchor='middle' font-family='JetBrains Mono' font-size='10.5' font-weight='700' fill='#2a1650'>" + label + "</text></g>";
+            s += "<text x='" + cx + "' y='" + (base + 18) + "' text-anchor='middle' font-family='Nunito' font-size='10.5' font-weight='900' fill='#2a1650'>" + f.ticker + "</text>";
+            s += "<text x='" + cx + "' y='" + (base + 32) + "' text-anchor='middle' font-family='JetBrains Mono' font-size='9' fill='#4a3577'>" + f.period.replace('FY', '').replace(' ', '') + "</text>";
+            s += "</g>";
+            pts.push([cx, base - f.vol * plotH]);
+          });
+          var path = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+          s += "<path d='" + path + "' fill='none' stroke='#a78bfa' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/>";
+          pts.forEach(function (p) {
+            /* candy-ring dots: 14px outer, white centre — chunkier, never hidden behind labels */
+            s += "<circle cx='" + p[0] + "' cy='" + p[1] + "' r='7' fill='#fffef8' stroke='#a78bfa' stroke-width='3.5'/><circle cx='" + p[0] + "' cy='" + p[1] + "' r='2.6' fill='#a78bfa'/>";
+          });
+          s += "<line x1='38' y1='" + base + "' x2='" + (W - 8) + "' y2='" + base + "' stroke='#3a2a5e' stroke-width='2.5'/>";
+          svg.innerHTML = s;
+          Array.prototype.forEach.call(svg.querySelectorAll(".bar-hit"), function (g) {
+            function go() {
+              var f = FILINGS.filter(function (x) { return x.id === g.getAttribute("data-fid"); })[0];
+              if (f) selectFiling(f, true);
+            }
+            g.addEventListener("click", go);
+            g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+          });
+        }
+
+        /* ---------------- loss chart ---------------- */
+        function lossAt(ep, val) {
+          var t = val ? 0.30 * Math.exp(-ep / 13) + 0.185 : 0.78 * Math.exp(-ep / 10) + 0.155;
+          return t;
+        }
+        function renderLoss(ep) {
+          var svg = $("lossChart");
+          var W = 340, H = 210, base = 178, top = 18, left = 34, right = W - 10, plotH = base - top, plotW = right - left;
+          function X(e) { return left + (e - 1) / 39 * plotW; }
+          function Y(v) { return base - v / 1.0 * plotH; }
+          var s = "";
+          [0, 0.5, 1].forEach(function (v) {
+            var y = Y(v);
+            s += "<line x1='" + left + "' y1='" + y + "' x2='" + right + "' y2='" + y + "' stroke='#e6defc' stroke-width='1.5'/>";
+            s += "<text x='" + (left - 6) + "' y='" + (y + 4) + "' text-anchor='end' font-family='JetBrains Mono' font-size='10' font-weight='700' fill='#4a3577'>" + v.toFixed(1) + "</text>";
+          });
+          function curve(val, color, dash) {
+            var d = "";
+            for (var e = 1; e <= 40; e++) { d += (e === 1 ? "M" : "L") + X(e).toFixed(1) + " " + Y(lossAt(e, val)).toFixed(1) + " "; }
+            return "<path d='" + d + "' fill='none' stroke='" + color + "' stroke-width='3.5' stroke-linecap='round'" + (dash ? " stroke-dasharray='7 5'" : "") + "/>";
+          }
+          s += curve(false, "#ff8fab", false);
+          s += curve(true, "#a78bfa", true);
+          var tx = X(ep);
+          s += "<line x1='" + tx + "' y1='" + top + "' x2='" + tx + "' y2='" + base + "' stroke='#3a2a5e' stroke-width='2' stroke-dasharray='3 4'/>";
+          s += "<circle cx='" + tx + "' cy='" + Y(lossAt(ep, false)) + "' r='6' fill='#ff8fab' stroke='#3a2a5e' stroke-width='2.5'/>";
+          s += "<circle cx='" + tx + "' cy='" + Y(lossAt(ep, true)) + "' r='6' fill='#a78bfa' stroke='#3a2a5e' stroke-width='2.5'/>";
+          s += "<line x1='" + left + "' y1='" + base + "' x2='" + right + "' y2='" + base + "' stroke='#3a2a5e' stroke-width='2.5'/>";
+          s += "<text x='" + (right - 4) + "' y='" + (base + 18) + "' text-anchor='end' font-family='JetBrains Mono' font-size='9.5' fill='#4a3577'>epoch 40</text>";
+          s += "<text x='" + left + "' y='" + (top - 4) + "' font-family='Nunito' font-size='10.5' font-weight='900' fill='#ff8fab'>— train</text>";
+          s += "<text x='" + (left + 58) + "' y='" + (top - 4) + "' font-family='Nunito' font-size='10.5' font-weight='900' fill='#5f3ec4'>- - val</text>";
+          svg.innerHTML = s;
+          $("epochPill").textContent = "ep " + ep + " · train " + lossAt(ep, false).toFixed(2) + " · val " + lossAt(ep, true).toFixed(2);
+        }
+        $("epochSlider").addEventListener("input", function () { renderLoss(parseInt(this.value, 10)); });
+
+        /* ---------------- filing list ---------------- */
+        var currentFilter = "all";
+        function renderFilingList(filter) {
+          currentFilter = filter;
+          var list = FILINGS.filter(function (f) {
+            if (filter === "all") return true;
+            if (filter === "hi") return f.novelty >= 0.55;
+            return f.form === filter;
+          });
+          $("filingList").innerHTML = list.map(function (f) {
+            return "<button class='filing-row' data-fid='" + f.id + "' aria-pressed='" + (f.id === selected.id) + "'>" +
+              "<span class='ticker-badge" + (f.ticker === "GOOGL" ? " g" : "") + "'>" + f.ticker + "</span>" +
+              "<span class='filing-main'><span class='fname'>" + f.name + "</span><br>" +
+              "<span class='fmeta'>" + f.form + " · " + f.period + " · filed " + f.date + " · " + novWord(f.novelty) + "</span></span>" +
+              (f.novelty >= 0.55
+                ? "<span class='pill nov-pill novel'>NOVEL ✦ " + f.novelty.toFixed(2) + "</span>"
+                : "<span class='pill nov-pill " + novClass(f.novelty) + "'>✦ " + f.novelty.toFixed(2) + "</span>") + "</button>";
+          }).join("") || "<p class='sub' style='margin-top:12px'>No filings match that filter in the mock corpus.</p>";
+          $("corpusPill").textContent = list.length + " shown · mock corpus";
+          Array.prototype.forEach.call($("filingList").querySelectorAll(".filing-row"), function (row) {
+            row.addEventListener("click", function () {
+              var f = FILINGS.filter(function (x) { return x.id === row.getAttribute("data-fid"); })[0];
+              if (f) selectFiling(f, true);
+            });
+          });
+        }
+        Array.prototype.forEach.call(document.querySelectorAll(".f-filter"), function (b) {
+          b.addEventListener("click", function () {
+            Array.prototype.forEach.call(document.querySelectorAll(".f-filter"), function (x) { x.setAttribute("aria-pressed", "false"); });
+            b.setAttribute("aria-pressed", "true");
+            renderFilingList(b.getAttribute("data-f"));
+          });
+        });
+
+        /* ---------------- vector field canvas ---------------- */
+        var canvas = $("fieldCanvas"), ctx = canvas.getContext("2d");
+        var W = 0, H = 0, dpr = 1, phase = 0, flowing = true;
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced) { flowing = false; $("flowToggle").textContent = "▶ Resume flow"; $("flowToggle").setAttribute("aria-pressed", "false"); $("fieldModePill").textContent = "flow: paused (reduced motion)"; }
+        var animPos = FILINGS.map(function (f) { return { x: f.ux, y: f.uy }; });
+
+        function sizeCanvas() {
+          var r = canvas.getBoundingClientRect();
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = r.width; H = r.height;
+          canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          draw();
+        }
+        function flowAngle(x, y, t) {
+          return Math.sin(x * 0.016 + t * 0.6) * 1.2 + Math.cos(y * 0.02 - t * 0.4) * 1.1 + Math.sin((x + y) * 0.006 + t * 0.25);
+        }
+        function draw() {
+          if (!W) return;
+          ctx.clearRect(0, 0, W, H);
+          var bg = ctx.createLinearGradient(0, 0, W, H);
+          if (embModel === "gemini") { bg.addColorStop(0, "#241657"); bg.addColorStop(1, "#31145e"); }
+          else { bg.addColorStop(0, "#2a1e52"); bg.addColorStop(1, "#3a2a6b"); }
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+          /* faint dot grid — graph paper over the navy */
+          ctx.fillStyle = "rgba(255,246,218,.14)";
+          for (var ddx = 11; ddx < W; ddx += 22) {
+            for (var ddy = 11; ddy < H; ddy += 22) {
+              ctx.beginPath(); ctx.arc(ddx, ddy, 1.3, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+          /* flow arrows */
+          var step = 34;
+          for (var gx = step / 2; gx < W; gx += step) {
+            for (var gy = step / 2; gy < H; gy += step) {
+              var a = flowAngle(gx, gy, phase);
+              var len = 9 + 4 * Math.sin(phase * 1.3 + gx * 0.05);
+              var dx = Math.cos(a) * len, dy = Math.sin(a) * len;
+              var warm = (Math.sin(gx * 0.01 + phase) + Math.cos(gy * 0.012)) / 2;
+              ctx.strokeStyle = embModel === "gemini"
+                ? (warm > 0.25 ? "rgba(183,166,245,.6)" : "rgba(124,92,214,.5)")
+                : (warm > 0.25 ? "rgba(183,166,245,.65)" : "rgba(230,222,252,.5)");
+              ctx.lineWidth = 1.6; ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(gx - dx / 2, gy - dy / 2);
+              ctx.lineTo(gx + dx / 2, gy + dy / 2);
+              ctx.lineTo(gx + dx / 2 - Math.cos(a - 2.6) * 4.5, gy + dy / 2 - Math.sin(a - 2.6) * 4.5);
+              ctx.moveTo(gx + dx / 2, gy + dy / 2);
+              ctx.lineTo(gx + dx / 2 - Math.cos(a + 2.6) * 4.5, gy + dy / 2 - Math.sin(a + 2.6) * 4.5);
+              ctx.stroke();
+            }
+          }
+          /* drift trail for selected */
+          var si = FILINGS.indexOf(selected);
+          /* filing points */
+          FILINGS.forEach(function (f, i) {
+            var tx = (proj === "umap" ? f.ux : f.px), ty = (proj === "umap" ? f.uy : f.py);
+            animPos[i].x += (tx - animPos[i].x) * 0.08;
+            animPos[i].y += (ty - animPos[i].y) * 0.08;
+            var x = animPos[i].x * W, y = animPos[i].y * H;
+            var isSel = f === selected;
+            var pulse = isSel ? 4 + 2.5 * Math.sin(phase * 4) : 0;
+            if (isSel) {
+              ctx.beginPath(); ctx.arc(x, y, 20 + pulse, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(255,246,218,.18)"; ctx.fill();
+              ctx.strokeStyle = "#fffbe8"; ctx.lineWidth = 2; ctx.stroke();
+            }
+            ctx.beginPath(); ctx.arc(x, y, isSel ? 12 : 9, 0, Math.PI * 2);
+            ctx.fillStyle = dotColor(f.novelty); ctx.fill();
+            ctx.strokeStyle = "#fffbe8"; ctx.lineWidth = 2.5; ctx.stroke();
+          });
+          /* filing labels — each label is a two-line pill (ticker + period) set
+             clear of its dot on a preferred side; if that side would hit another
+             label or another dot it flips to the other side, and every pill is
+             clamped inside the frame so nothing clips at the edges */
+          function rr(x0, y0, w0, h0, r0) {
+            ctx.beginPath();
+            ctx.moveTo(x0 + r0, y0);
+            ctx.arcTo(x0 + w0, y0, x0 + w0, y0 + h0, r0);
+            ctx.arcTo(x0 + w0, y0 + h0, x0, y0 + h0, r0);
+            ctx.arcTo(x0, y0 + h0, x0, y0, r0);
+            ctx.arcTo(x0, y0, x0 + w0, y0, r0);
+            ctx.closePath();
+          }
+          function labelRect(ax, ay, side, bw, bh, gap) {
+            var cx = Math.min(Math.max(ax, bw / 2 + 6), W - bw / 2 - 6);
+            var by = side === "above" ? ay - gap - bh : ay + gap;
+            by = Math.min(Math.max(by, 6), Math.max(6, H - bh - 24));
+            return { x: cx - bw / 2, y: by, w: bw, h: bh, cx: cx };
+          }
+          function rectsHit(a, b) {
+            return a.x < b.x + b.w + 4 && a.x + a.w + 4 > b.x && a.y < b.y + b.h + 4 && a.y + a.h + 4 > b.y;
+          }
+          function hitsDots(r, self) {
+            for (var j = 0; j < FILINGS.length; j++) {
+              if (j === self) continue;
+              var ddx = animPos[j].x * W, ddy = animPos[j].y * H;
+              var nx = Math.min(Math.max(ddx, r.x), r.x + r.w);
+              var ny = Math.min(Math.max(ddy, r.y), r.y + r.h);
+              var ex = ddx - nx, ey = ddy - ny;
+              if (ex * ex + ey * ey < 15 * 15) return true;
+            }
+            return false;
+          }
+          var placed = [];
+          FILINGS.forEach(function (f, i) {
+            ctx.font = "900 11px Nunito, sans-serif";
+            var w1 = ctx.measureText(f.ticker).width;
+            ctx.font = "700 9px 'JetBrains Mono', monospace";
+            var w2 = ctx.measureText(f.period).width;
+            var bw = Math.max(w1, w2) + 20, bh = 32;
+            var ax = animPos[i].x * W, ay = animPos[i].y * H;
+            var gap = f === selected ? 27 : 16;
+            var pref = proj === "umap" ? f.lu : f.lp;
+            var r = labelRect(ax, ay, pref, bw, bh, gap);
+            var blocked = hitsDots(r, i) || placed.some(function (p) { return rectsHit(r, p); });
+            if (blocked) {
+              var alt = labelRect(ax, ay, pref === "above" ? "below" : "above", bw, bh, gap);
+              if (!hitsDots(alt, i) && !placed.some(function (p) { return rectsHit(alt, p); })) r = alt;
+            }
+            placed.push(r);
+            rr(r.x, r.y, r.w, r.h, 9);
+            ctx.fillStyle = "rgba(22,12,48,.78)"; ctx.fill();
+            ctx.strokeStyle = "rgba(255,251,232,.4)"; ctx.lineWidth = 1.2; ctx.stroke();
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#fffbe8";
+            ctx.font = "900 11px Nunito, sans-serif";
+            ctx.fillText(f.ticker, r.cx, r.y + 14);
+            ctx.font = "700 9px 'JetBrains Mono', monospace";
+            ctx.fillStyle = "rgba(255,246,218,.85)";
+            ctx.fillText(f.period, r.cx, r.y + 27);
+          });
+          /* axis caption */
+          ctx.fillStyle = "rgba(255,246,218,.55)";
+          ctx.font = "700 10px 'JetBrains Mono', monospace"; ctx.textAlign = "left";
+          ctx.fillText(proj === "umap" ? "UMAP-1 →" : "PC-1 →", 12, H - 12);
+          ctx.textAlign = "right";
+          ctx.fillText(embModel === "gemini" ? "gemini-embedding · 1536d" : "gemma-4 embeddings", W - 12, H - 12);
+        }
+        function loop() {
+          if (canvas.clientWidth && (canvas.clientWidth !== Math.round(W) || canvas.clientHeight !== Math.round(H))) sizeCanvas();
+          if (flowing) { phase += 0.016; draw(); }
+          requestAnimationFrame(loop);
+        }
+        canvas.addEventListener("click", function (e) {
+          var r = canvas.getBoundingClientRect();
+          var mx = e.clientX - r.left, my = e.clientY - r.top;
+          var best = null, bd = 46;
+          FILINGS.forEach(function (f, i) {
+            var dx = animPos[i].x * W - mx, dy = animPos[i].y * H - my;
+            var d = Math.sqrt(dx * dx + dy * dy);
+            if (d < bd) { bd = d; best = f; }
+          });
+          if (best) selectFiling(best, true);
+        });
+
+        /* field controls */
+        function setPressed(ids, onId) { ids.forEach(function (id) { $(id).setAttribute("aria-pressed", id === onId ? "true" : "false"); }); }
+        $("embGemini").addEventListener("click", function () {
+          embModel = "gemini"; setPressed(["embGemini", "embGemma"], "embGemini");
+          $("fieldDimPill").textContent = "space: gemini-embedding · 1536d → 2d";
+          $("statusText").innerHTML = "✓ Gemini 1536d · ✓ Novelty · ◐ Decision 1 · ✦ Hydrogen";
+          draw(); toast("Field redrawn in Gemini embedding space ✦");
+        });
+        $("embGemma").addEventListener("click", function () {
+          embModel = "gemma"; setPressed(["embGemini", "embGemma"], "embGemma");
+          $("fieldDimPill").textContent = "space: gemma-4 embeddings → 2d · second opinion";
+          $("statusText").innerHTML = "✓ Gemma 4 · ✓ Novelty cross-checked · ◐ Decision 1";
+          draw(); toast("Field redrawn in Gemma 4 embedding space ✦");
+        });
+        $("projUmap").addEventListener("click", function () { proj = "umap"; setPressed(["projUmap", "projPca"], "projUmap"); });
+        $("projPca").addEventListener("click", function () { proj = "pca"; setPressed(["projUmap", "projPca"], "projPca"); });
+        $("flowToggle").addEventListener("click", function () {
+          flowing = !flowing;
+          this.textContent = flowing ? "⏸ Pause flow" : "▶ Resume flow";
+          this.setAttribute("aria-pressed", flowing ? "true" : "false");
+          $("fieldModePill").textContent = flowing ? "flow: live" : "flow: paused";
+          if (!flowing) draw();
+        });
+
+        /* ---------------- actions ---------------- */
+        $("runScoreBtn").addEventListener("click", function () {
+          renderScores(true);
+          toast("Decision 1 scored " + selected.ticker + " " + selected.period + " ✦ (mock)");
+          document.getElementById("decision").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        });
+        $("addTickerBtn").addEventListener("click", function () {
+          toast("Mockup note: AAPL · MSFT · AMZN are next in the real build — more tickers, more power ✦");
+        });
+        /* Verdict raw vs filtered + Hydrogen coach */
+        var rawT = $("rawToggle"), filT = $("filteredToggle"), vNote = $("verdictNote");
+        if (rawT && filT) {
+          rawT.addEventListener("click", function(){ rawT.setAttribute("aria-pressed","true"); filT.setAttribute("aria-pressed","false"); vNote.textContent="raw: all drift counts, boilerplate included"; toast("Verdict: raw novelty ✦"); });
+          filT.addEventListener("click", function(){ filT.setAttribute("aria-pressed","true"); rawT.setAttribute("aria-pressed","false"); vNote.textContent="filtered: Decision 1 removed boilerplate — test if p gets stronger"; toast("Verdict: Decision-1 filtered novelty ✦"); });
+        }
+        Array.prototype.forEach.call(document.querySelectorAll(".company-strip .chip-btn"), function(b){ b.addEventListener("click", function(){ Array.prototype.forEach.call(document.querySelectorAll(".company-strip .chip-btn"), function(x){x.setAttribute("aria-pressed","false")}); b.setAttribute("aria-pressed","true"); toast(b.textContent.trim()+" selected in strip (mock corpus shows NVDA + GOOGL) ✦"); }); });
+        function toggleHydrogen(){ var b=$("hydrogenBox"); if(!b) return; b.hidden=!b.hidden; if(!b.hidden) b.scrollIntoView({behavior: reduced?"auto":"smooth", block:"nearest"}); }
+        var hb=$("hydrogenBtn"); if(hb) hb.addEventListener("click", toggleHydrogen);
+        var dh=$("dockHydrogen"); if(dh) dh.addEventListener("click", function(){ var b=$("hydrogenBox"); if(b && b.hidden) toggleHydrogen(); else document.getElementById("whatchanged").scrollIntoView({behavior: reduced?"auto":"smooth"}); });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-toast]"), function (b) {
+          b.addEventListener("click", function () { toast(b.getAttribute("data-toast")); });
+        });
+        $("statusFieldBtn").addEventListener("click", function () {
+          document.getElementById("field").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+        });
+        $("statusTopBtn").addEventListener("click", function () {
+          window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+        });
+
+        /* ---------------- dock clearance ----------------
+           Measure the fixed status dock's real on-screen footprint (its height
+           plus its bottom offset / safe-area) and pad the page by that much
+           plus breathing room, so the last pills and text always scroll fully
+           clear of the dock instead of sliding underneath it. */
+        var wrapEl = document.querySelector(".wrap");
+        var dockEl = document.querySelector(".statusbar");
+        function fitDock() {
+          if (!wrapEl || !dockEl) return;
+          var dockSpace = window.innerHeight - dockEl.getBoundingClientRect().top;
+          wrapEl.style.paddingBottom = Math.ceil(dockSpace + 56) + "px";
+          $("toast").style.bottom = Math.ceil(dockSpace + 14) + "px";
+        }
+
+        /* ---------------- init ---------------- */
+        renderReadout();
+        renderScores(false);
+        renderNoveltyChart();
+        renderLoss(40);
+        renderFilingList("all");
+        sizeCanvas();
+        fitDock();
+        window.addEventListener("resize", function () { sizeCanvas(); fitDock(); });
+        window.addEventListener("load", fitDock);
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>
